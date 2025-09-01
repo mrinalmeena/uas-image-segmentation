@@ -5,9 +5,9 @@ from typing import List, Dict, Tuple
 import numpy as np
 import cv2
 
-# ======================
-# ====== CONFIG =========
-# ======================
+
+#CONFIG 
+
 
 # Priority weights (from the assignment)
 SHAPE_WEIGHTS = {
@@ -45,9 +45,8 @@ INPUT_DIR = os.path.join(BASE_DIR, "input_images")
 OUTPUT_DIR = os.path.join(BASE_DIR, "outputs")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-# ==========================
-# === Utility Functions ====
-# ==========================
+
+#Utility Functions 
 
 def to_python_type(obj):
     """Convert NumPy types to normal Python types so they can be JSON-serialized."""
@@ -75,9 +74,9 @@ def draw_label(img, text, org, scale=0.5, thickness=1):
     cv2.putText(img, text, org, cv2.FONT_HERSHEY_SIMPLEX, scale, (0,0,0), thickness+2, cv2.LINE_AA)
     cv2.putText(img, text, org, cv2.FONT_HERSHEY_SIMPLEX, scale, (255,255,255), thickness, cv2.LINE_AA)
 
-# ================================
-# === 1) Ocean/Land Segmentation =
-# ================================
+
+#  1) Ocean/Land Segmentation
+
 
 def segment_ocean_land(bgr: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
     """Return (mask_ocean, overlay_img). Ocean is blue-ish in HSV."""
@@ -103,9 +102,9 @@ def segment_ocean_land(bgr: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
     overlay = cv2.addWeighted(overlay, 1.0, cv2.bitwise_and(land_overlay, land_overlay, mask=land_mask), 0.35, 0)
     return ocean_mask, overlay
 
-# ====================================
-# === 2) Detect Pads (3 circles) =====
-# ====================================
+
+#2) Detect Pads (3 circles)
+
 
 def classify_pad_color(hsv_img: np.ndarray, center: Tuple[int,int]) -> str:
     """Classify pad as blue / pink / grey based on HSV at center."""
@@ -153,9 +152,9 @@ def detect_pads(bgr: np.ndarray) -> List[Dict]:
         out = sorted(out, key=lambda d: d["radius"], reverse=True)[:3]
     return out
 
-# ============================================
-# === 3) Detect Casualties (shapes+colors) ===
-# ============================================
+
+#3) Detect Casualties (shapes+colors) 
+
 
 def color_masks(hsv: np.ndarray) -> Dict[str, np.ndarray]:
     """Return masks for red, yellow, green casualty colors."""
@@ -225,9 +224,9 @@ def detect_casualties(bgr: np.ndarray) -> List[Dict]:
     #TODO
     return casualties
 
-# =========================================
-# === 4) Distance Matrix + Assignments  ===
-# =========================================
+
+#4) Distance Matrix + Assignments  
+
 
 def distance_matrix(casualties: List[Dict], pads: List[Dict]) -> np.ndarray:
     mat = np.zeros((len(casualties), len(pads)), dtype=np.float32)
